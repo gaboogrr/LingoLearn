@@ -1,0 +1,54 @@
+name: lingo_learn
+description: "App educativa gamificada offline construida en Flutter"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  crypto: ^3.0.5
+  
+  # --- Base de datos local ---
+  isar: ^3.1.0+1
+  isar_flutter_libs: ^3.1.0+1
+  path_provider: ^2.1.3
+
+  # --- Gestión de estado ---
+  provider: ^6.1.2
+
+  # --- Imágenes de perfil ---
+  image_picker: ^1.1.2
+
+  # --- Animaciones (estilo Duolingo: suaves, orgánicas) ---
+  lottie: ^3.1.2
+  flutter_animate: ^4.5.0
+  confetti: ^0.7.0
+
+  # --- UI / UX ---
+  google_fonts: ^6.2.1
+  flutter_svg: ^2.0.10+1
+
+  # --- Utilidades ---
+  intl: ^0.19.0
+  uuid: ^4.4.0
+  shared_preferences: ^2.2.3   # solo para flags simples (ej. "onboarding_visto")
+
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  isar_generator: ^3.1.0+1
+  build_runner: ^2.4.11
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/animations/
+
