@@ -11,6 +11,8 @@ import '../widgets/game_card.dart';
 import '../../games/shared/screens/game_loading_screen.dart';
 import '../../games/irregular_verbs_memory/screens/memory_game_screen.dart';
 import 'dart:io';
+import '../../games/body_parts_cards/screens/body_parts_cards_screen.dart';
+import '../../games/word_search/screens/word_search_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -96,7 +98,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 icon: Icons.accessibility_new_rounded,
                 color: AppColors.secondary,
                 completionRate: 0,
-                status: GameCardStatus.comingSoon,
+                status: GameCardStatus.available, // antes: comingSoon
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const BodyPartsCardsScreen()),
+                  );
+                },
               ),
               const SizedBox(height: 14),
               GameCard(
@@ -127,7 +134,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 icon: Icons.grid_on_rounded,
                 color: AppColors.warning,
                 completionRate: 0,
-                status: GameCardStatus.comingSoon,
+                status: GameCardStatus.available, // antes: comingSoon
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const WordSearchScreen()),
+                  );
+                },
               ),
               const SizedBox(height: 32),
             ],

@@ -1,31 +1,67 @@
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 
-enum SnackType { success, error, info }
-
 class AppSnackbar {
-  static void show(
+  AppSnackbar._();
+
+  static final _correctPhrases = [
+    '¡Excelente! 🎉',
+    '¡Muy bien! 💪',
+    '¡Correcto! Sigues así',
+    '¡Eso es! 🔥',
+    '¡Perfecto!',
+  ];
+
+  static final _incorrectPhrases = [
+    'Casi lo tienes 🤔',
+    'No es esa, ¡inténtalo de nuevo!',
+    'Sigue intentando 💡',
+    'Esa no era... ¡vas bien igual!',
+  ];
+
+  static void showCorrect(BuildContext context, {String? customMessage}) {
+    _show(
+      context,
+      message: customMessage ?? (_correctPhrases..shuffle()).first,
+      backgroundColor: AppColors.success,
+      icon: Icons.check_circle_rounded,
+    );
+  }
+
+  static void showIncorrect(BuildContext context, {String? customMessage}) {
+    _show(
+      context,
+      message: customMessage ?? (_incorrectPhrases..shuffle()).first,
+      backgroundColor: AppColors.error,
+      icon: Icons.cancel_rounded,
+    );
+  }
+
+  static void showInfo(BuildContext context, String message) {
+    _show(
+      context,
+      message: message,
+      backgroundColor: AppColors.secondary,
+      icon: Icons.info_rounded,
+    );
+  }
+
+  static void _show(
       BuildContext context, {
         required String message,
-        SnackType type = SnackType.info,
+        required Color backgroundColor,
+        required IconData icon,
       }) {
-    final (color, icon) = switch (type) {
-      SnackType.success => (AppColors.success, Icons.check_circle_rounded),
-      SnackType.error => (AppColors.error, Icons.error_rounded),
-      SnackType.info => (AppColors.secondary, Icons.info_rounded),
-    };
-
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          backgroundColor: color,
+          backgroundColor: backgroundColor,
           behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.all(16),
+          duration: const Duration(milliseconds: 1400),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          duration: const Duration(seconds: 2),
           content: Row(
             children: [
               Icon(icon, color: Colors.white, size: 22),
@@ -35,7 +71,7 @@ class AppSnackbar {
                   message,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
