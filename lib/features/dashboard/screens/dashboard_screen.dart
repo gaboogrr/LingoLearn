@@ -133,7 +133,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 subtitle: 'Sopa de letras',
                 icon: Icons.grid_on_rounded,
                 color: AppColors.warning,
-                completionRate: 0,
+                completionRate: userProvider
+                    .progressFor(GameType.wordSearch)
+                    ?.completionRate ??
+                    0,
                 status: GameCardStatus.available, // antes: comingSoon
                 onTap: () {
                   Navigator.of(context).push(
