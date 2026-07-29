@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'dart:io';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/streak_week_bar.dart';
 import '../../../data/models/progress_model.dart';
-import '../../../data/repositories/progress_repository.dart';
-import '../../../data/repositories/streak_repository.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../providers/streak_provider.dart';
+import '../../../providers/user_provider.dart';
 import '../../profile/screens/profile_screen.dart';
-import '../../games/body_parts_cards/screens/body_parts_cards_screen.dart';
-import '../../games/irregular_verbs_memory/screens/memory_game_screen.dart';
-import '../../games/word_search/screens/word_search_screen.dart';
 import '../widgets/game_card.dart';
-import '../widgets/streak_badge.dart';
+import '../../games/shared/screens/game_loading_screen.dart';
+import '../../games/irregular_verbs_memory/screens/memory_game_screen.dart';
+import 'dart:io';
+import '../../games/body_parts_cards/screens/body_parts_cards_screen.dart';
+import '../../games/word_search/screens/word_search_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -21,165 +22,129 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  final _progressRepo = ProgressRepository();
-  final _streakRepo = StreakRepository();
-
-  int _streakCount = 0;
-  Map<GameType, double> _completion = {};
-  bool _loading = true;
+  bool _initialized = false;
 
   @override
-  void initState() {
-    super.initState();
-    _loadData();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      _initialized = true;
+      _loadData();
+    }
   }
 
   Future<void> _loadData() async {
     final userId = context.read<AuthProvider>().currentUser?.id;
     if (userId == null) return;
-
-    final streak = await _streakRepo.getOrCreate(userId);
-    final progressList = await _progressRepo.getAllForUser(userId);
-
+    await context.read<StreakProvider>().load(userId);
     if (!mounted) return;
-    setState(() {
-      _streakCount = streak.currentStreak;
-      _completion = {
-        for (final p in progressList) p.gameType: p.completionRate,
-      };
-      _loading = false;
-    });
+    await context.read<UserProvider>().loadProgress(userId);
   }
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<AuthProvider>().currentUser;
+    final auth = context.watch<AuthProvider>();
+    final streakProvider = context.watch<StreakProvider>();
+    final userProvider = context.watch<UserProvider>();
+    final user = auth.currentUser;
+
+    if (user == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _loadData,
-          child: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '¡Hola, ${user?.displayName ?? ''}! 👋',
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Nivel ${user?.level ?? 1} · ${user?.totalXp ?? 0} XP',
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      StreakBadge(streakCount: _streakCount),
-                      const SizedBox(width: 12),
-                      GestureDetector(
-                        onTap: () async {
-                          await Navigator.of(context).push(
-                            MaterialPageRoute(
-                                builder: (_) => const ProfileScreen()),
-                          );
-                          _loadData();
-                        },
-                        child: _Avatar(imagePath: user?.profileImagePath),
-                      ),
-                    ],
-                  ),
-                ),
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              _DashboardHeader(
+                displayName: user.displayName,
+                level: user.level,
+                totalXp: user.totalXp,
+                profileImagePath: user.profileImagePath,
+                onProfileTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                  );
+                },
               ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-                sliver: _loading
-                    ? const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: 60),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
+              const SizedBox(height: 20),
+              if (streakProvider.isLoading)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24),
+                  child: Center(child: CircularProgressIndicator()),
                 )
-                    : SliverLayoutBuilder(
-                  builder: (context, constraints) {
-                    final columns =
-                    constraints.crossAxisExtent > 900 ? 3 : 2;
-                    return SliverGrid(
-                      gridDelegate:
-                      SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: columns,
-                        mainAxisSpacing: 18,
-                        crossAxisSpacing: 18,
-                        childAspectRatio: 0.82,
-                      ),
-                      delegate: SliverChildListDelegate([
-                        GameCard(
-                          title: 'Partes del Cuerpo',
-                          subtitle: 'Juego de Tarjetas',
-                          icon: Icons.accessibility_new_rounded,
-                          color: AppColors.secondary,
-                          completionRate:
-                          _completion[GameType.bodyPartsCards] ?? 0,
-                          isComingSoon: true,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                              const BodyPartsCardsScreen(),
-                            ),
-                          ),
-                        ),
-                        GameCard(
-                          title: 'Verbos Irregulares',
-                          subtitle: 'Memorama en inglés',
-                          icon: Icons.style_rounded,
-                          color: AppColors.primary,
-                          completionRate: _completion[
-                          GameType.irregularVerbsMemory] ??
-                              0,
-                          onTap: () async {
-                            await Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                const MemoryGameScreen(),
-                              ),
-                            );
-                            _loadData();
-                          },
-                        ),
-                        GameCard(
-                          title: 'Partes del Cuerpo',
-                          subtitle: 'Sopa de Letras',
-                          icon: Icons.grid_on_rounded,
-                          color: const Color(0xFFCE82FF),
-                          completionRate:
-                          _completion[GameType.wordSearch] ?? 0,
-                          isComingSoon: true,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const WordSearchScreen(),
-                            ),
-                          ),
-                        ),
-                      ]),
-                    );
-                  },
+              else
+                StreakWeekBar(
+                  weekActivity: streakProvider.weekActivity,
+                  currentStreak: streakProvider.currentStreak,
+                ),
+              const SizedBox(height: 28),
+              const Text(
+                'Tus juegos',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
                 ),
               ),
+              const SizedBox(height: 14),
+              GameCard(
+                title: 'Partes del Cuerpo',
+                subtitle: 'El juego de tarjetas',
+                icon: Icons.accessibility_new_rounded,
+                color: AppColors.secondary,
+                completionRate: 0,
+                status: GameCardStatus.available, // antes: comingSoon
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const BodyPartsCardsScreen()),
+                  );
+                },
+              ),
+              const SizedBox(height: 14),
+              GameCard(
+                title: 'Verbos Irregulares',
+                subtitle: 'Memorama en inglés',
+                icon: Icons.style_rounded,
+                color: AppColors.primary,
+                completionRate: userProvider
+                    .progressFor(GameType.irregularVerbsMemory)
+                    ?.completionRate ??
+                    0,
+                status: GameCardStatus.available,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const GameLoadingScreen(
+                        nextScreenBuilder: MemoryGameScreen.new,
+                        gameTitle: 'Verbos Irregulares',
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 14),
+              GameCard(
+                title: 'Partes del Cuerpo',
+                subtitle: 'Sopa de letras',
+                icon: Icons.grid_on_rounded,
+                color: AppColors.warning,
+                completionRate: userProvider
+                    .progressFor(GameType.wordSearch)
+                    ?.completionRate ??
+                    0,
+                status: GameCardStatus.available, // antes: comingSoon
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const WordSearchScreen()),
+                  );
+                },
+              ),
+              const SizedBox(height: 32),
             ],
           ),
         ),
@@ -188,20 +153,65 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 }
 
-class _Avatar extends StatelessWidget {
-  final String? imagePath;
-  const _Avatar({this.imagePath});
+class _DashboardHeader extends StatelessWidget {
+  final String displayName;
+  final int level;
+  final int totalXp;
+  final String? profileImagePath;
+  final VoidCallback onProfileTap;
+
+  const _DashboardHeader({
+    required this.displayName,
+    required this.level,
+    required this.totalXp,
+    required this.profileImagePath,
+    required this.onProfileTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final hasImage = imagePath != null && File(imagePath!).existsSync();
-    return CircleAvatar(
-      radius: 24,
-      backgroundColor: AppColors.primary.withOpacity(0.15),
-      backgroundImage: hasImage ? FileImage(File(imagePath!)) : null,
-      child: !hasImage
-          ? const Icon(Icons.person_rounded, color: AppColors.primary)
-          : null,
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '¡Hola, $displayName! 👋',
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Nivel $level · $totalXp XP',
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+        ),
+        GestureDetector(
+          onTap: onProfileTap,
+          child: CircleAvatar(
+            radius: 28,
+            backgroundColor: AppColors.primary.withOpacity(0.15),
+            backgroundImage: profileImagePath != null
+                ? FileImage(_safeFile(profileImagePath!))
+                : null,
+            child: profileImagePath == null
+                ? const Icon(Icons.person_rounded,
+                color: AppColors.primary, size: 28)
+                : null,
+          ),
+        ),
+      ],
     );
   }
 }
+
+// Helper para evitar import directo de dart:io en el widget principal
+// (se resuelve realmente en profile usando File; aquí solo referencia)
+
+File _safeFile(String path) => File(path);

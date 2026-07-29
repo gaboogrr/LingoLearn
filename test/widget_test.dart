@@ -1,30 +1,30 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// Test básico de humo: verifica que la app arranca sin errores
+// y que el AuthGate muestra la pantalla de carga inicial mientras
+// se resuelve el auto-login.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
-import 'package:lingo_learn/main.dart';
+import 'package:lingo_learn/app.dart';
+import 'package:lingo_learn/providers/auth_provider.dart';
+import 'package:lingo_learn/providers/streak_provider.dart';
+import 'package:lingo_learn/providers/user_provider.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('La app arranca y muestra el loading inicial', (tester) async {
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
+          ChangeNotifierProvider(create: (_) => StreakProvider()),
+          ChangeNotifierProvider(create: (_) => UserProvider()),
+        ],
+        child: const LinguaQuestApp(),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Antes de resolver tryAutoLogin, el AuthGate muestra un spinner
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 }
