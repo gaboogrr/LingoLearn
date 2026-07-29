@@ -97,12 +97,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 subtitle: 'El juego de tarjetas',
                 icon: Icons.accessibility_new_rounded,
                 color: AppColors.secondary,
-                completionRate: 0,
-                status: GameCardStatus.available, // antes: comingSoon
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const BodyPartsCardsScreen()),
+                completionRate: userProvider
+                    .progressFor(GameType.bodyPartsCards)
+                    ?.completionRate ??
+                    0,
+                status: GameCardStatus.available,
+                onTap: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(
+                        builder: (_) => const BodyPartsCardsScreen()),
                   );
+                  if (!mounted) return;
+                  _loadData();
                 },
               ),
               const SizedBox(height: 14),
@@ -116,8 +122,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ?.completionRate ??
                     0,
                 status: GameCardStatus.available,
-                onTap: () {
-                  Navigator.of(context).push(
+                onTap: () async {
+                  await Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => const GameLoadingScreen(
                         nextScreenBuilder: MemoryGameScreen.new,
@@ -125,6 +131,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ),
                   );
+                  if (!mounted) return;
+                  _loadData();
                 },
               ),
               const SizedBox(height: 14),
@@ -137,11 +145,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     .progressFor(GameType.wordSearch)
                     ?.completionRate ??
                     0,
-                status: GameCardStatus.available, // antes: comingSoon
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const WordSearchScreen()),
+                status: GameCardStatus.available,
+                onTap: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(
+                        builder: (_) => const WordSearchScreen()),
                   );
+                  if (!mounted) return;
+                  _loadData();
                 },
               ),
               const SizedBox(height: 32),
