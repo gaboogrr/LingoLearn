@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/audio/sound_service.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../data/models/progress_model.dart';
@@ -89,6 +90,8 @@ class _BodyPartsCardsScreenState extends State<BodyPartsCardsScreen> {
 
     if (!mounted) return;
     setState(() => _isFinishing = false);
+
+    SoundService().playVictory(); // 🔊 completó el repaso de tarjetas
 
     _showCompletionDialog(
       streakIncremented: streakIncremented,
