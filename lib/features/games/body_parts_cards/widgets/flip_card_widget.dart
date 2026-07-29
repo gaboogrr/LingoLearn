@@ -186,12 +186,22 @@ class _BackContent extends StatelessWidget {
         Text(card.emoji, style: const TextStyle(fontSize: 64)),
         const SizedBox(height: 16),
         Text(
-          card.spanishName,
+          card.englishName,
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w900,
             fontSize: 32,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          card.spanishName,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: Colors.white.withOpacity(0.75),
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
           ),
         ),
         const SizedBox(height: 16),

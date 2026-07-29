@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../../core/audio/sound_service.dart';
 import '../models/word_search_models.dart';
 import '../data/body_parts_words_data.dart';
 import 'word_search_generator.dart';
@@ -90,10 +91,12 @@ class WordSearchController extends ChangeNotifier {
     if (match != null) {
       match.isFound = true;
       result = SelectionResult.correct;
+      SoundService().playCorrectFind(); // 🔊 palabra encontrada
       if (foundCount == totalWords) _finish();
     } else {
       wrongAttempts++;
       result = SelectionResult.incorrect;
+      SoundService().playFail(); // 🔊 selección incorrecta
     }
 
     _selection.clear();
@@ -131,6 +134,12 @@ class WordSearchController extends ChangeNotifier {
   void _finish() {
     isGameCompleted = true;
     _timer?.cancel();
+
+    if (foundCount == totalWords) {
+      SoundService().playVictory(); // 🔊 completó todas las palabras
+    } else {
+      SoundService().playError(); // 🔊 se acabó el tiempo sin terminar
+    }
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import '../../../../core/audio/sound_service.dart';
 import '../data/irregular_verbs_data.dart';
 import '../models/verb_card_model.dart';
 
@@ -87,11 +88,13 @@ class MemoryGameController extends ChangeNotifier {
       secondCard.isMatched = true;
       matches++;
       lastResult = RoundResult.match;
+      SoundService().playCorrectFind(); // 🔊 par correcto encontrado
     } else {
       firstCard.isFaceUp = false;
       secondCard.isFaceUp = false;
       mistakes++;
       lastResult = RoundResult.mismatch;
+      SoundService().playFail(); // 🔊 par incorrecto (la X)
     }
 
     _flippedCardIds.clear();
@@ -99,6 +102,7 @@ class MemoryGameController extends ChangeNotifier {
 
     if (matches == pairCount) {
       isGameCompleted = true;
+      SoundService().playVictory(); // 🔊 completó todos los pares
     }
 
     notifyListeners();
