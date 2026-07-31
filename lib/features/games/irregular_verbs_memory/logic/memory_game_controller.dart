@@ -7,7 +7,7 @@ import '../models/verb_card_model.dart';
 enum RoundResult { none, match, mismatch }
 
 class MemoryGameController extends ChangeNotifier {
-  static const int pairCount = 6; // 6 pares = 12 cartas, ideal para tablet
+  static const int pairCount = 10; // 10 pares = 20 cartas, ideal para tablet
 
   List<VerbCardModel> cards = [];
   final List<String> _flippedCardIds = [];
